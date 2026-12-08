@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Embedded Registration Form</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      color: #1e293b;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+
+    #content {
+      padding: 24px 28px 32px;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .form-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 18px;
+    }
+
+    .form-header h1 {
+      margin: 0 0 4px;
+      font-size: 1.45rem;
+      color: #0f172a;
+    }
+
+    .form-header p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: #475569;
+    }
+
+    .meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.78rem;
+    }
+
+    .badge {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      white-space: nowrap;
+    }
+
+    .badge.cross-origin {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+    }
+
+    .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      margin-bottom: 18px;
+    }
+
+    .quick-actions-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #475569;
+      margin-right: 4px;
+    }
+
+    .action-btn,
+    .action-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      text-decoration: none;
+      font-family: inherit;
+    }
+
+    .action-btn {
+      background: #2563eb;
+      color: #ffffff;
+      border: 1px solid #1d4ed8;
+    }
+
+    .action-btn:hover {
+      background: #1d4ed8;
+    }
+
+    .action-link {
+      background: #ffffff;
+      color: #1d4ed8;
+      border: 1px solid #93c5fd;
+    }
+
+    .action-link:hover {
+      background: #eff6ff;
+    }
+
+    .error-banner {
+      min-height: 74px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+      margin-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .error-banner strong {
+      font-size: 0.95rem;
+      margin-bottom: 2px;
+      color: #334155;
+    }
+
+    .error-banner p {
+      margin: 0;
+      font-size: 0.88rem;
+    }
+
+    .error-banner.has-error {
+      background: #fef2f2;
+      border: 2px solid #dc2626;
+      color: #991b1b;
+      box-shadow: 0 2px 10px rgba(220, 38, 38, 0.14);
+    }
+
+    .error-banner.has-error strong {
+      color: #b91c1c;
+    }
+
+    fieldset.form-section {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 20px 22px 24px;
+      margin: 0 0 28px;
+      background: #ffffff;
+    }
+
+    fieldset.form-section:target {
+      border-color: #d97706;
+      background: #fffbeb;
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.2);
+    }
+
+    fieldset.form-section legend {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #0f172a;
+      padding: 0 8px;
+    }
+
+    .section-desc {
+      margin: 0 0 18px;
+      font-size: 0.9rem;
+      color: #64748b;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .field-row .field {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .req {
+      color: #dc2626;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="url"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: #0f172a;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+    }
+
+    input:target,
+    select:target,
+    textarea:target {
+      border-color: #d97706;
+      background: #fffbeb;
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.2);
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: 3px solid #2563eb;
+      outline-offset: 2px;
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+
+    textarea {
+      resize: vertical;
+    }
+
+    .checkbox-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 400;
+      margin-bottom: 0;
+      cursor: pointer;
+    }
+
+    .checkbox-item input {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+    }
+
+    .submit-area {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 20px 22px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+    }
+
+    .submit-hint {
+      margin: 0;
+      font-size: 0.88rem;
+      color: #475569;
+    }
+
+    .submit-btn {
+      padding: 11px 22px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: #0f766e;
+      border: 1px solid #115e59;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .submit-btn:hover {
+      background: #115e59;
+    }
+
+    .target-tag {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 7px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      border-radius: 4px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+  <div id="content">
+    <header class="form-header">
+      <div>
+        <h1>Conference Registration Form</h1>
+        <p>Shared subframe resource (<code>files/form.html</code>) for cross-origin scroll-into-view testing.</p>
+      </div>
+      <div class="meta-badges">
+        <span class="badge" id="origin-badge">origin: ...</span>
+        <span class="badge" id="scroll-badge">frame scrollY: 0px</span>
+      </div>
+    </header>
+
+    <div class="quick-actions" role="region" aria-label="Scroll test controls">
+      <span class="quick-actions-label">Quick actions:</span>
+      <button type="button" class="action-btn" id="focus-last-btn">Focus last field</button>
+      <a class="action-link" href="#section-preferences">Anchor: Preferences section (#section-preferences)</a>
+      <a class="action-link" href="#emergency-name">Anchor: Emergency Contact field (#emergency-name)</a>
+    </div>
+
+    <div id="error-banner" class="error-banner" role="alert" aria-live="polite">
+      <strong id="error-title">Validation status</strong>
+      <p id="error-detail">Required fields (*) are empty. Scroll down and click Submit Registration to scroll an error message here into view.</p>
+    </div>
+
+    <form id="registration-form" novalidate>
+      <fieldset class="form-section" id="section-personal">
+        <legend>Section 1: Personal Information</legend>
+        <p class="section-desc">Basic attendee contact details used for badge printing and event updates.</p>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="full-name">Full Name <span class="req">*</span></label>
+            <input type="text" id="full-name" name="full-name" placeholder="Jane Doe">
+          </div>
+          <div class="field">
+            <label for="email">Email Address <span class="req">*</span></label>
+            <input type="email" id="email" name="email" placeholder="jane@example.com">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" name="phone" placeholder="+1 (555) 010-9999">
+          </div>
+          <div class="field">
+            <label for="pronouns">Pronouns</label>
+            <input type="text" id="pronouns" name="pronouns" placeholder="e.g. she/her, they/them">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="street-address">Street Address</label>
+          <input type="text" id="street-address" name="street-address" placeholder="1600 Amphitheatre Pkwy">
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="city">City</label>
+            <input type="text" id="city" name="city" placeholder="Mountain View">
+          </div>
+          <div class="field">
+            <label for="postal-code">Postal / ZIP Code</label>
+            <input type="text" id="postal-code" name="postal-code" placeholder="94043">
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="form-section" id="section-professional">
+        <legend>Section 2: Organization &amp; Experience</legend>
+        <p class="section-desc">Tell us about your team and background so we can tailor workshop recommendations.</p>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="organization">Organization / Company</label>
+            <input type="text" id="organization" name="organization" placeholder="Acme Web Technologies">
+          </div>
+          <div class="field">
+            <label for="job-title">Job Title</label>
+            <input type="text" id="job-title" name="job-title" placeholder="Staff Software Engineer">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="department">Department</label>
+            <input type="text" id="department" name="department" placeholder="Web Platform">
+          </div>
+          <div class="field">
+            <label for="experience-years">Years of Experience</label>
+            <input type="number" id="experience-years" name="experience-years" min="0" max="60" placeholder="8">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="website">Website or Profile URL</label>
+          <input type="url" id="website" name="website" placeholder="https://example.org">
+        </div>
+
+        <div class="field">
+          <label for="bio">Short Bio</label>
+          <textarea id="bio" name="bio" rows="4" placeholder="Share a brief overview of your work and interests..."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="topics">Topics You Want to Discuss</label>
+          <textarea id="topics" name="topics" rows="3" placeholder="Scrolling, layout, animations, interoperability..."></textarea>
+        </div>
+      </fieldset>
+
+      <fieldset class="form-section" id="section-preferences">
+        <legend>
+          Section 3: Preferences &amp; Accessibility
+          <span class="target-tag">Anchor target: #section-preferences</span>
+        </legend>
+        <p class="section-desc">This section starts below the fold so clicking the anchor link at the top must scroll it into view.</p>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="language">Preferred Language</label>
+            <select id="language" name="language">
+              <option value="en">English</option>
+              <option value="es">Spanish</option>
+              <option value="fr">French</option>
+              <option value="de">German</option>
+              <option value="ja">Japanese</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="timezone">Time Zone</label>
+            <select id="timezone" name="timezone">
+              <option value="utc">UTC (GMT+0)</option>
+              <option value="est">Eastern Time (UTC-5)</option>
+              <option value="pst">Pacific Time (UTC-8)</option>
+              <option value="cet">Central European Time (UTC+1)</option>
+              <option value="jst">Japan Standard Time (UTC+9)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="dietary">Dietary Restrictions</label>
+          <input type="text" id="dietary" name="dietary" placeholder="Vegetarian, nut allergy, none...">
+        </div>
+
+        <div class="field">
+          <label>Session Notifications</label>
+          <div class="checkbox-group">
+            <label class="checkbox-item">
+              <input type="checkbox" name="notify-schedule" checked>
+              Send daily schedule reminders
+            </label>
+            <label class="checkbox-item">
+              <input type="checkbox" name="notify-slides">
+              Email links to published slide decks and demos
+            </label>
+            <label class="checkbox-item">
+              <input type="checkbox" name="notify-recordings">
+              Notify when session recordings are available
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="accommodations">Accessibility Accommodations</label>
+          <textarea id="accommodations" name="accommodations" rows="3" placeholder="Live captioning, assistive listening, seating requests..."></textarea>
+        </div>
+      </fieldset>
+
+      <fieldset class="form-section" id="section-final">
+        <legend>Section 4: Emergency Contact &amp; Final Details</legend>
+        <p class="section-desc">Complete these final fields and submit below.</p>
+
+        <div class="field">
+          <label for="emergency-name">
+            Emergency Contact Name
+            <span class="target-tag">Anchor target: #emergency-name</span>
+          </label>
+          <input type="text" id="emergency-name" name="emergency-name" placeholder="Alex Smith">
+        </div>
+
+        <div class="field">
+          <label for="emergency-phone">Emergency Contact Phone</label>
+          <input type="tel" id="emergency-phone" name="emergency-phone" placeholder="+1 (555) 019-2834">
+        </div>
+
+        <div class="field">
+          <label for="referral">How did you hear about this event?</label>
+          <select id="referral" name="referral">
+            <option value="">Select an option...</option>
+            <option value="colleague">Colleague or team</option>
+            <option value="mailing-list">Working group mailing list</option>
+            <option value="blog">Engineering blog</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="final-comments">
+            Final Comments / Signature
+            <span class="target-tag">Focus target (last editable field)</span>
+          </label>
+          <textarea id="final-comments" name="final-comments" rows="4" placeholder="Clicking 'Focus last field' at the top focuses this field."></textarea>
+        </div>
+      </fieldset>
+
+      <div class="submit-area">
+        <p class="submit-hint">Submitting while required fields are missing scrolls the top error banner into view.</p>
+        <button type="submit" class="submit-btn" id="submit-btn">Submit Registration</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const content = document.getElementById('content');
+    const originBadge = document.getElementById('origin-badge');
+    const scrollBadge = document.getElementById('scroll-badge');
+    const focusLastBtn = document.getElementById('focus-last-btn');
+    const finalComments = document.getElementById('final-comments');
+    const form = document.getElementById('registration-form');
+    const errorBanner = document.getElementById('error-banner');
+    const errorTitle = document.getElementById('error-title');
+    const errorDetail = document.getElementById('error-detail');
+
+    originBadge.textContent = `origin: ${window.origin}`;
+    if (window.origin === 'null') {
+      originBadge.classList.add('cross-origin');
+    }
+
+    function updateScrollBadge() {
+      scrollBadge.textContent = `frame scrollY: ${Math.round(window.scrollY)}px`;
+    }
+    window.addEventListener('scroll', updateScrollBadge, { passive: true });
+    updateScrollBadge();
+
+    focusLastBtn.addEventListener('click', () => {
+      finalComments.focus();
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const missing = [];
+      if (!document.getElementById('full-name').value.trim()) {
+        missing.push('Full Name');
+      }
+      if (!document.getElementById('email').value.trim()) {
+        missing.push('Email Address');
+      }
+      const detail = missing.length
+        ? `Please complete the required fields: ${missing.join(', ')}.`
+        : 'Server validation error: This email address is already registered.';
+
+      errorBanner.classList.add('has-error');
+      errorTitle.textContent = 'Error: Unable to submit registration';
+      errorDetail.textContent = detail;
+      errorBanner.scrollIntoView({ block: 'start' });
+    });
+
+    function reportHeight() {
+      const height = Math.ceil(content.getBoundingClientRect().height);
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'form-resize', height }, '*');
+      }
+    }
+
+    new ResizeObserver(reportHeight).observe(content);
+    window.addEventListener('load', reportHeight);
+    window.addEventListener('message', (event) => {
+      if (event.data && event.data.type === 'request-height') {
+        reportHeight();
+      }
+    });
+    reportHeight();
+  </script>
+</body>
+</html>

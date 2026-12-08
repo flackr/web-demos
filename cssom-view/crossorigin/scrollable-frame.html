@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scrollable Cross-Origin Frame in Scrollable Page</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 28px 24px 80px;
+      background: #f1f5f9;
+      color: #1e293b;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.55;
+    }
+
+    .page-wrapper {
+      max-width: 840px;
+      margin: 0 auto;
+    }
+
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      font-size: 0.92rem;
+    }
+
+    .top-nav a {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .top-nav a:hover {
+      text-decoration: underline;
+    }
+
+    .outer-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 22px 26px;
+      margin-bottom: 24px;
+    }
+
+    .outer-card h1 {
+      margin: 0 0 10px;
+      font-size: 1.55rem;
+      color: #0f172a;
+    }
+
+    .outer-card h2 {
+      margin: 0 0 10px;
+      font-size: 1.15rem;
+      color: #0f172a;
+    }
+
+    .outer-card p {
+      margin: 0 0 12px;
+      font-size: 0.96rem;
+      color: #475569;
+    }
+
+    .outer-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    code {
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .lead-spacer {
+      min-height: 150px;
+    }
+
+    .frame-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 8px;
+      padding: 0 4px;
+    }
+
+    .frame-shell {
+      border: 2px solid #2563eb;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow: 0 4px 16px rgba(37, 99, 235, 0.12);
+      margin-bottom: 28px;
+    }
+
+    #demo-frame {
+      display: block;
+      width: 100%;
+      height: 520px;
+      border: 0;
+    }
+
+    .below-content {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .below-card {
+      min-height: 260px;
+    }
+
+    .scroll-hud {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      background: rgba(15, 23, 42, 0.9);
+      color: #f8fafc;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+    <nav class="top-nav">
+      <a href="index.html">&larr; Back to Cross-Origin Demos</a>
+      <a href="tall-frame.html">Switch to Tall Non-Scrolling Frame Demo &rarr;</a>
+    </nav>
+
+    <header class="outer-card">
+      <h1>Scrollable Cross-Origin Frame in a Scrollable Page</h1>
+      <p>
+        The embedded form below runs in a fixed-height scrollable cross-origin iframe
+        (<code>sandbox="allow-scripts allow-forms"</code>). Unlike the tall-frame demo, this frame has its own internal
+        scrollbar, while this outer page also scrolls so the iframe can be positioned partially outside the viewport.
+      </p>
+      <p>
+        Try scrolling this outer page so only the top or bottom portion of the iframe is visible, then trigger
+        <strong>Focus last field</strong>, the <strong>anchor link</strong>, or <strong>Submit Registration</strong>
+        inside the frame.
+      </p>
+    </header>
+
+    <section class="outer-card lead-spacer">
+      <h2>Outer Page Context (Above Frame)</h2>
+      <p>
+        This content sits above the embedded form so that on typical viewports the bottom of the iframe initially extends
+        near or below the fold, and scrolling down clips the top of the iframe.
+      </p>
+      <p>
+        When a scroll-into-view operation occurs inside a partially clipped cross-origin iframe, the iframe scrolls its
+        own viewport first, and any remaining scroll propagation affects this outer document.
+      </p>
+    </section>
+
+    <div class="frame-label">
+      <span>Embedded iframe: <code>files/form.html</code> (cross-origin, scrollable)</span>
+      <span>height: 520px (fixed)</span>
+    </div>
+
+    <div class="frame-shell">
+      <iframe
+        id="demo-frame"
+        src="files/form.html"
+        sandbox="allow-scripts allow-forms"
+        title="Scrollable cross-origin registration form">
+      </iframe>
+    </div>
+
+    <div class="below-content">
+      <section class="outer-card below-card">
+        <h2>Outer Page Content (Below Frame &mdash; Section A)</h2>
+        <p>
+          Additional outer-page content below the iframe ensures you can scroll the outer page down until the top half of
+          the iframe (or the entire iframe) is scrolled past the top edge of the browser viewport.
+        </p>
+        <p>
+          For example, scroll the outer page down by ~450px so only the bottom half of the iframe is visible, scroll
+          inside the iframe to the Submit button, and click Submit to see whether the error banner at the top of the
+          iframe pulls both scrollers back into view.
+        </p>
+      </section>
+
+      <section class="outer-card below-card">
+        <h2>Outer Page Content (Below Frame &mdash; Section B)</h2>
+        <p>
+          Extra vertical room at the bottom of the outer document guarantees generous scroll range even on large desktop
+          monitors, making it easy to position the iframe at any partial intersection with the outer viewport.
+        </p>
+      </section>
+
+      <section class="outer-card below-card">
+        <h2>Outer Page Content (Below Frame &mdash; Section C)</h2>
+        <p>
+          End of outer document.
+        </p>
+      </section>
+    </div>
+  </div>
+
+  <div class="scroll-hud" id="scroll-hud">outer scrollY: 0px</div>
+
+  <script>
+    const scrollHud = document.getElementById('scroll-hud');
+
+    function updateScrollHud() {
+      scrollHud.textContent = `outer scrollY: ${Math.round(window.scrollY)}px`;
+    }
+    window.addEventListener('scroll', updateScrollHud, { passive: true });
+    updateScrollHud();
+  </script>
+</body>
+</html>
